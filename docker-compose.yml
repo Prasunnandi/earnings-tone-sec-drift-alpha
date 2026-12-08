@@ -1,0 +1,23 @@
+services:
+  pit-edgar-alpha:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: earnings-tone-sec-drift-alpha
+    ports:
+      - "8000:8000"
+    environment:
+      - PIT_FILINGS_PATH=/app/data/edgar_pit_filings.json
+      - PIT_RETURNS_PATH=/app/data/market_returns.csv
+      - PIT_EXECUTION_LAG_MIN=15
+      - PIT_HOLDING_DAYS=20
+      - PIT_TX_COST_BPS=5.0
+    volumes:
+      - ./data:/app/data:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
